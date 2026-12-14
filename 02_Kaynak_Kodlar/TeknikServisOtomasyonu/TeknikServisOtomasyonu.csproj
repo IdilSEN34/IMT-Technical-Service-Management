@@ -1,0 +1,50 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <Nullable>enable</Nullable>
+    <UseWindowsForms>true</UseWindowsForms>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <UserSecretsId>53ddd95d-c3e4-4bc2-bb8c-dd35222575af</UserSecretsId>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <EmbeddedResource Remove="CihazSayfasi.resx" />
+    <EmbeddedResource Remove="MusteriDetaySayfasi.resx" />
+    <EmbeddedResource Remove="MusteriSayfasi.resx" />
+    <EmbeddedResource Remove="ServisSayfasi.resx" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Include="CihazSayfasi.resx" />
+    <None Include="MusteriDetaySayfasi.resx" />
+    <None Include="ServisSayfasi.resx" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Data.SqlClient" Version="8.0.0" />
+    <PackageReference Include="Microsoft.Extensions.Configuration.UserSecrets" Version="6.0.1" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Include="MusteriSayfasi.resx" />
+  </ItemGroup>
+
+	<ItemGroup>
+		<Compile Update="GarantiSayfasi.cs;MusteriSayfasi.cs;MusteriDetaySayfasi.cs;CihazSayfasi.cs;ServisSayfasi.cs;OnarimSayfasi.cs;TeknisyenSayfasi.cs;StokSayfasi.cs;OdemeSayfasi.cs;RaporSayfasi.cs;KullaniciSayfasi.cs">
+			<SubType>Code</SubType>
+		</Compile>
+	</ItemGroup>
+
+	<ItemGroup>
+		<EmbeddedResource Remove="GarantiSayfasi.resx;MusteriSayfasi.resx;MusteriDetaySayfasi.resx;CihazSayfasi.resx;ServisSayfasi.resx;OnarimSayfasi.resx;TeknisyenSayfasi.resx;StokSayfasi.resx;OdemeSayfasi.resx;RaporSayfasi.resx;KullaniciSayfasi.resx" />
+	</ItemGroup>
+
+	<ItemGroup>
+		<None Update="baglanti.txt">
+			<CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+			<CopyToPublishDirectory>PreserveNewest</CopyToPublishDirectory>
+		</None>
+	</ItemGroup>
+</Project>
