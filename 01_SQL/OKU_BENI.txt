@@ -1,0 +1,61 @@
+﻿İMT TEKNİK SERVİS VE CİHAZ ONARIM TAKİP SİSTEMİ
+BLM3001 Veritabanı Yönetim Sistemleri — Final / SQL teslimi
+2026–2027 Güz | Microsoft SQL Server | C# Windows Forms
+
+1. KURULUM
+- ZIP'i çıkarın. SQL Server Management Studio (SSMS) ile uyumlu SQL Server örneğine, veritabanı oluşturma yetkisi olan hesapla bağlanın.
+- TAM_KURULUM.sql dosyasını açıp hiçbir satırı seçmeden F5 ile bir kez çalıştırın.
+- Betik TeknikServisDB_Revize1 veritabanını oluşturur. Aynı adlı veritabanı mevcutsa üzerine yazmaz ve durur. Mevcut veritabanını silmeyin. Başka adla test gerekiyorsa veritabanı adının tüm geçişlerini değiştirin.
+- Beklenen mesaj: KURULUM BAŞARILI. Nesneler: 14 tablo, 9 view, 7 etkin trigger, 6 sequence, 1 stored procedure. Ayrıca 1 filtreli unique index ve 100 başlangıç kaydı bulunur.
+- 20_KURULUM_DOGRULAMA.sql dosyası ile sayılar, view ve yordam çıktıları ve kısıtlar kontrol edilebilir. DBCC CHECKCONSTRAINTS çıktısında ihlal satırı olmamalıdır.
+- TAM_KURULUM.sql çalıştırıldıysa 01–06, 10–12 ve 17 numaralı nesne oluşturma/veri yükleme betiklerini ayrıca yeniden çalıştırmayın.
+- Uygulamanın bağlantı ayarını SQL Server sunucusu ve TeknikServisDB_Revize1 ile eşleştirin. Windows kimlik doğrulaması için uygun erişim izni gerekir. İlk yönetici hesabı uygulamadan oluşturulur (kullanıcı ve giriş geçmişi tabloları başlangıçta boştur).
+
+2. DOSYA DÜZENİ
+01_DDL_CREATE_DATABASE.sql: Veritabanı oluşturma
+02_DDL_CREATE_TABLE.sql: 14 tablonun CREATE kodları; PK tanımları dahil
+03_DDL_ALTER_TARIHSEL_ORNEKLER.sql: Daha önce uygulanmış ALTER örnekleri, yalnızca inceleme (yorum satırları)
+04_DDL_CONSTRAINTS.sql: FK, CHECK, DEFAULT, UNIQUE ve diğer kısıtlar
+05_DDL_SEQUENCES.sql: 6 sequence
+06_DML_INSERT_ORNEK_VERILER.sql: 100 başlangıç kaydının INSERT kodları; trigger öncesi
+06B_DML_INSERT_TEST.sql: Geri alınan INSERT testi
+07_SELECT.sql: SELECT ve nesne inceleme sorguları
+08_DML_UPDATE.sql: UPDATE örnekleri; rollback
+09_DML_DELETE.sql: DELETE örneği; rollback
+10_VIEWS.sql: 9 view tanımı
+11_TRIGGERS.sql: 7 trigger tanımı
+12_INDEXES.sql: Filtreli unique index
+13_TRANSACTIONS.sql: Transaction örneği; rollback
+14_TEST_QUERIES.sql: Kısıt ve trigger testleri; ayrı test veritabanında
+15_REPORT_QUERIES.sql: Ek rapor sorguları
+16_CSHARP_SQL_REFERANS.sql: C# içindeki parametreli SQL parçaları; inceleme amaçlı yorumlar
+17_STORED_PROCEDURES.sql: Saklı yordam ve EXEC örneği
+18_FINAL_RAPOR_5_SQL_SORGUSU.sql: Final raporuna ait 5 JOIN, aggregate, GROUP BY, HAVING sorgusu
+TAM_KURULUM.sql: Tek seferde eksiksiz kurulum (önerilen yöntem)
+19_FINAL_RAPOR_5_DML.sql: Final raporu soru 7 için 5 DML örneği; rollback.
+20_KURULUM_DOGRULAMA.sql: Kurulum sonrası salt okunur kontrol sorguları.
+
+3. AYRI BETİKLERİN KULLANIMI
+Tam kurulum önerilir. Alternatif parçalı kurulum yalnızca boş bir hedefte sırasıyla 01, 02, 05, 04, 12, 06, 10, 11, 17 şeklindedir. 03, güncel şemada zaten uygulanan tarihsel revizyonları gösterir. 16, parametreleri C# tarafından bağlanan SQL referansıdır, tek başına yürütülemez.
+06B, 08, 09, 13, 14 ve 19 gibi değişiklik yapan örnekleri yalnızca ayrı test veritabanında, yeni sorgu sekmesinde çalıştırın. Önce USE satırını test veritabanına göre düzenleyin. Rollback veriyi geri alır ancak sequence/identity sayaçları ilerleyebilir. 07, 15, 18 ve 20 salt okunur inceleme ve rapor sorgularıdır.
+
+4. FINAL RAPORU İÇİN DOSYA EŞLEŞTİRMESİ
+Soru 6: 02_DDL_CREATE_TABLE.sql içinden iki CREATE TABLE; yönerge için 04 veya 03 dosyasından uygun ALTER örneği.
+Soru 7: 19_FINAL_RAPOR_5_DML.sql veya 06/06B/08/09/13 içindeki DML örnekleri.
+İleri seviye SQL sorguları (şablondaki ilk soru 8): 18_FINAL_RAPOR_5_SQL_SORGUSU.sql. Her sorgunun amacı, kodu, sonucu ve gerçek SSMS ekran görüntüsü rapora konulmalıdır.
+Soru 9: 13_TRANSACTIONS.sql.
+Soru 10: 10_VIEWS.sql ve 17_STORED_PROCEDURES.sql.
+
+5. DOĞRULAMA DURUMU VE SINIRLAR
+- V3 tam kurulum, kullanıcı tarafından SQL Server üzerinde TeknikServisDB_KURULUM_TEST_V3 adıyla çalıştırılmış ve nesne sayılarının tuttuğu bildirilmiştir. Bu paketteki TAM_KURULUM.sql, test dosyasının yalnızca hedef veritabanı adı değiştirilmiş halidir; SQL komutları korunmuştur.
+- Beş ileri seviye sorgu ve saklı yordam, kullanıcı tarafından V2 test veritabanında çalıştırılmıştır. Sonuç ekranları alınmıştır.
+- Yeni 19 ve 20 dosyaları rapor/inceleme kolaylığı için eklenmiştir. Bu iki dosya ve parçalı kurulum bağımsız olarak SQL Server üzerinde yeniden çalıştırılmamıştır. Farklı SQL Server sürümleri ayrıca test edilmemiştir.
+- Gerçek hesapların hash/salt değerleri ve giriş geçmişi başlangıç verisinden çıkarılmıştır. İletişim ve adres bilgileri örnekleştirilmiştir. İsimler, seri numaraları ve açıklamalarda gerçek bilgi bulunmadığı paylaşım öncesi ayrıca doğrulanmalıdır.
+- Net stok ve geçmiş verisini korumak için INSERT'ler trigger tanımlarından önce uygulanır. Sequence başlangıçları mevcut ID'lere göre ayarlanmıştır.
+- C# SQL referansları önceki kaynak kopyalarından alınmıştır; son yerel Visual Studio projesiyle birebir eksiksizlik doğrulanmamıştır. Rol kontrolü uygulama seviyesindedir. Şifre sıfırlama kapsam dışıdır.
+
+6. CLASSROOM FİNAL TESLİMİ
+Bu ZIP yalnızca SQL bileşenidir. Asıl teslim için SQL klasörünü, güncel Visual Studio çözüm ve kaynak dosyalarını ve tamamlanmış final raporunu tek ZIP altında birleştirin. Final raporu şablonu korunmalı; normalizasyon, dijital ER diyagramı, herkese açık GitHub bağlantısı ve diğer zorunlu sorular yer almalıdır.
+ZIP: OgrenciNo_AdSoyad_VTYS_Proje_GrupNo.zip
+PDF: OgrenciNo_AdSoyad_VTYS_ProjeFinalRaporu_GrupNo.pdf
+Son teslim: 16.12.2026 21:00, Classroom. Grup numarası ve öğrenci bilgileri gerçek bilgilerle doldurulmalıdır. Sunum için slayt zorunlu değildir.

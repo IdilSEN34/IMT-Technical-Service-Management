@@ -1,0 +1,443 @@
+﻿-- C# kaynak kopyalarındaki SQL metinleri; yerel proje dosyalarının birebir güncel olduğu doğrulanmadı.
+-- SQL parçaları yorum olarak verilmiştir. @parametreler C# tarafından bağlanır. Dinamik parçalar tek başına çalışmayabilir.
+
+-- ===== CihazSayfasi.cs =====
+-- Kaynak satır 186
+-- 
+--                             SELECT SatinAlmaTarihi, GarantiBitisTarihi,
+--                                    GarantiDurumu, KalanGun
+--                             FROM dbo.vw_GarantiSorgulama WHERE CihazID = @ID
+-- Kaynak satır 194
+-- 
+--                             SELECT ServisID AS [Servis No], ArizaAciklamasi AS [Arıza],
+--                                    KabulTarihi AS [Kabul Tarihi], TeslimTarihi AS [Teslim Tarihi], Durum
+--                             FROM dbo.Servis_Kayitlari WHERE CihazID = @ID
+--                             ORDER BY KabulTarihi DESC, ServisID DESC
+-- Kaynak satır 246
+-- 
+--                             SELECT ROW_NUMBER() OVER (ORDER BY CihazID) AS [Sıra No],
+--                                    CihazID, Musteri AS [Müşteri], CihazTuru AS [Cihaz Türü],
+--                                    Marka, Model, SeriNo AS [Seri No], GarantiDurumu AS [Garanti Durumu]
+--                             FROM dbo.vw_GarantiSorgulama
+--                             WHERE Marka LIKE @Arama OR Model LIKE @Arama OR SeriNo LIKE @Arama
+--                                OR Musteri LIKE @Arama OR CihazTuru LIKE @Arama
+--                             ORDER BY CihazID ASC
+-- Kaynak satır 514
+-- 
+--                     SELECT MusteriID,
+--                            Ad + N' ' + Soyad +
+--                            N' (#' +
+--                            CONVERT(NVARCHAR(20), MusteriID) +
+--                            N')' AS MusteriAdi
+--                     FROM dbo.Musteriler
+--                     ORDER BY Ad, Soyad
+-- Kaynak satır 552
+-- 
+--                         SELECT c.MusteriID,
+--                                c.CihazTuru,
+--                                c.Marka,
+--                                c.Model,
+--                                c.SeriNo,
+--                                g.SatinAlmaTarihi,
+--                                g.GarantiBitisTarihi
+--                         FROM dbo.Cihazlar c
+--                         LEFT JOIN dbo.Garantiler g
+--                             ON c.CihazID = g.CihazID
+--                         WHERE c.CihazID = @ID
+-- Kaynak satır 776
+-- 
+--                             INSERT INTO dbo.Cihazlar
+--                             (
+--                                 MusteriID, CihazTuru,
+--                                 Marka, Model, SeriNo
+--                             )
+--                             OUTPUT INSERTED.CihazID
+--                             VALUES
+--                             (
+--                                 @MusteriID, @Tur,
+--                                 @Marka, @Model, @SeriNo
+--                             )
+-- Kaynak satır 791
+-- 
+--                             UPDATE dbo.Cihazlar
+--                             SET CihazTuru = @Tur,
+--                                 Marka = @Marka,
+--                                 Model = @Model,
+--                                 SeriNo = @SeriNo
+--                             WHERE CihazID = @ID
+-- Kaynak satır 845
+-- 
+--                             IF EXISTS
+--                             (
+--                                 SELECT 1
+--                                 FROM dbo.Garantiler
+--                                 WHERE CihazID = @ID
+--                             )
+--                             BEGIN
+--                                 UPDATE dbo.Garantiler
+--                                 SET SatinAlmaTarihi = @SatinAlma,
+--                                     GarantiBitisTarihi = @GarantiBitis
+--                                 WHERE CihazID = @ID
+--                             END
+--                             ELSE
+--                             BEGIN
+--                                 INSERT INTO dbo.Garantiler
+--                                 (
+--                                     CihazID,
+--                                     SatinAlmaTarihi,
+--                                     GarantiBitisTarihi
+--                                 )
+--                                 VALUES
+--                                 (
+--                                     @ID,
+--                                     @SatinAlma,
+--                                     @GarantiBitis
+--                                 )
+--                             END
+-- Kaynak satır 952
+-- 
+--                         SELECT COUNT(*)
+--                         FROM dbo.Servis_Kayitlari
+--                         WHERE CihazID = @ID
+-- Kaynak satır 984
+-- DELETE FROM dbo.Garantiler WHERE CihazID = @ID
+-- Kaynak satır 998
+-- DELETE FROM dbo.Cihazlar WHERE CihazID = @ID
+
+-- ===== Form1.cs =====
+-- Kaynak satır 202
+-- SELECT * FROM dbo.vw_AnaSayfa
+-- Kaynak satır 266
+-- SELECT TOP 10 ServisID, Musteri, Marka, Model, Durum FROM dbo.vw_ServisDetaylari ORDER BY KabulTarihi DESC, ServisID DESC
+-- Kaynak satır 304
+-- SELECT s.ServisID AS [Servis No], c.Marka+N' '+c.Model AS [Cihaz], s.ArizaAciklamasi AS [Arıza], s.Durum FROM dbo.Servis_Kayitlari s JOIN dbo.Cihazlar c ON c.CihazID=s.CihazID WHERE s.TeknisyenID=@T ORDER BY s.KabulTarihi DESC,s.ServisID DESC
+
+-- ===== GirisFormu.cs =====
+-- Kaynak satır 52
+-- SELECT COUNT(*) FROM dbo.Kullanicilar
+-- Kaynak satır 69
+-- IF EXISTS (SELECT 1 FROM dbo.Kullanicilar WITH (TABLOCKX,HOLDLOCK)) THROW 50001,N'İlk hesap zaten oluşturulmuş.',1;
+-- INSERT dbo.Kullanicilar (RolID,Ad,Soyad,KullaniciAdi,SifreHash,SifreSalt,SifreIterasyon) SELECT RolID,@ad,@soyad,@u,@h,@s,@i FROM dbo.Roller WHERE RolAdi=N'Yönetici';
+-- Kaynak satır 76
+-- SELECT k.KullaniciID,k.Ad,k.Soyad,r.RolAdi,k.TeknisyenID,k.AktifMi,k.SifreSalt,k.SifreHash,k.SifreIterasyon FROM dbo.Kullanicilar k JOIN dbo.Roller r ON r.RolID=k.RolID WHERE k.KullaniciAdi=@u
+-- Kaynak satır 86
+-- INSERT dbo.Giris_Gecmisi(KullaniciID,DenenenKullaniciAdi,BasariliMi,Aciklama) VALUES(@id,@u,@ok,@a); IF @ok=1 UPDATE dbo.Kullanicilar SET SonGirisTarihi=SYSDATETIME() WHERE KullaniciID=@id;
+
+-- ===== KullaniciSayfasi.cs =====
+-- Kaynak satır 26
+-- SELECT COUNT(*) FROM dbo.Kullanicilar k JOIN dbo.Roller r ON r.RolID=k.RolID WHERE k.KullaniciID=@id AND k.AktifMi=1 AND r.RolAdi=N'Yönetici'
+-- Kaynak satır 50
+-- SELECT KullaniciID,KullaniciAdi AS [Kullanıcı Adı],Ad,Soyad,RolAdi AS Rol,HesapDurumu AS Durum,SonGirisTarihi AS [Son Giriş] FROM dbo.vw_KullaniciDetaylari WHERE KullaniciAdi LIKE @a OR Ad+N' '+Soyad LIKE @a OR RolAdi LIKE @a ORDER BY KullaniciID
+-- Kaynak satır 56
+-- UPDATE dbo.Kullanicilar SET AktifMi=1-AktifMi WHERE KullaniciID=@id AND KullaniciID<>@Oturum
+-- Kaynak satır 57
+-- SELECT TOP (1000) GirisID,DenenenKullaniciAdi,GirisTarihi,BasariliMi,Aciklama FROM dbo.Giris_Gecmisi ORDER BY GirisID DESC
+-- Kaynak satır 63
+-- SELECT KullaniciID,RolID,TeknisyenID,Ad,Soyad,KullaniciAdi FROM dbo.Kullanicilar WHERE KullaniciID=@id
+-- Kaynak satır 64
+-- SELECT RolID,RolAdi FROM dbo.Roller ORDER BY RolID
+-- Kaynak satır 65
+-- SELECT t.TeknisyenID,t.Ad,t.Soyad,t.Ad+N' '+t.Soyad AS Isim FROM dbo.Teknisyenler t WHERE NOT EXISTS(SELECT 1 FROM dbo.Kullanicilar k WHERE k.TeknisyenID=t.TeknisyenID AND k.KullaniciID<>@id) ORDER BY t.TeknisyenID
+-- Kaynak satır 86
+-- UPDATE dbo.Kullanicilar SET SifreHash=@h,SifreSalt=@s,SifreIterasyon=@i WHERE KullaniciID=@id
+-- Kaynak satır 86
+-- INSERT dbo.Kullanicilar(RolID,TeknisyenID,Ad,Soyad,KullaniciAdi,SifreHash,SifreSalt,SifreIterasyon) VALUES(@r,@t,@a,@b,@u,@h,@s,@i)
+-- Kaynak satır 86
+-- UPDATE dbo.Kullanicilar SET RolID=@r,TeknisyenID=@t,Ad=@a,Soyad=@b,KullaniciAdi=@u WHERE KullaniciID=@id AND (KullaniciID<>@Oturum OR RolID=@r)
+-- Kaynak satır 88
+-- SELECT KullaniciID FROM dbo.Kullanicilar WHERE KullaniciAdi=@u
+
+-- ===== MusteriDetaySayfasi.cs =====
+-- Kaynak satır 52
+-- INSERT INTO dbo.Musteri_Iletisim (MusteriID, Tur, Deger) VALUES (@M, @Tur, @Deger)
+-- Kaynak satır 53
+-- UPDATE dbo.Musteri_Iletisim SET Tur=@Tur, Deger=@Deger WHERE IletisimID=@ID AND MusteriID=@M
+-- Kaynak satır 114
+-- INSERT INTO dbo.Musteri_Adresleri
+--                         (MusteriID, AdresTuru, Il, Ilce, Mahalle, CaddeSokak, BinaNo, DaireNo, PostaKodu)
+--                         VALUES (@M, @Tur, @Il, @Ilce, @Mahalle, @CaddeSokak, @BinaNo, @DaireNo, @PostaKodu)
+-- Kaynak satır 117
+-- UPDATE dbo.Musteri_Adresleri SET AdresTuru=@Tur, Il=@Il, Ilce=@Ilce,
+--                         Mahalle=@Mahalle, CaddeSokak=@CaddeSokak, BinaNo=@BinaNo, DaireNo=@DaireNo,
+--                         PostaKodu=@PostaKodu WHERE AdresID=@ID AND MusteriID=@M
+-- Kaynak satır 147
+-- DELETE FROM dbo.Musteri_Iletisim WHERE IletisimID=@ID AND MusteriID=@M
+-- Kaynak satır 148
+-- DELETE FROM dbo.Musteri_Adresleri WHERE AdresID=@ID AND MusteriID=@M
+
+-- ===== MusteriSayfasi.cs =====
+-- Kaynak satır 225
+-- 
+--                         SELECT
+--                             m.MusteriID,
+--                             m.Ad,
+--                             m.Soyad
+--                         FROM dbo.Musteriler m
+--                         WHERE
+--                             (m.Ad + N' ' + m.Soyad)
+--                                 LIKE @Arama
+--                             OR EXISTS
+--                             (
+--                                 SELECT 1
+--                                 FROM dbo.Musteri_Iletisim i
+--                                 WHERE i.MusteriID = m.MusteriID
+--                                 AND i.Deger LIKE @Arama
+--                             )
+--                         ORDER BY m.Ad, m.Soyad
+-- Kaynak satır 284
+-- SELECT IletisimID, Tur, Deger
+--                       FROM dbo.Musteri_Iletisim
+--                       WHERE MusteriID = @ID
+-- Kaynak satır 288
+-- SELECT AdresID, AdresTuru, Il, Ilce,
+--                              Mahalle, CaddeSokak,
+--                              BinaNo, DaireNo, PostaKodu
+--                       FROM dbo.Musteri_Adresleri
+--                       WHERE MusteriID = @ID
+-- Kaynak satır 294
+-- SELECT CihazID, CihazTuru,
+--                              Marka, Model, SeriNo
+--                       FROM dbo.Cihazlar
+--                       WHERE MusteriID = @ID
+-- Kaynak satır 299
+-- SELECT s.ServisID, c.Marka, c.Model,
+--                              s.ArizaAciklamasi,
+--                              s.KabulTarihi, s.Durum
+--                       FROM dbo.Servis_Kayitlari s
+--                       INNER JOIN dbo.Cihazlar c
+--                           ON s.CihazID = c.CihazID
+--                       WHERE c.MusteriID = @ID
+--                       ORDER BY s.KabulTarihi DESC
+-- Kaynak satır 308
+-- SELECT b.ServisID,
+--                              b.MusteriBorcu,
+--                              b.Odenen,
+--                              b.KalanBorc
+--                       FROM dbo.vw_ServisBorcDurumu b
+--                       INNER JOIN dbo.Cihazlar c
+--                           ON b.CihazID = c.CihazID
+--                       WHERE c.MusteriID = @ID
+-- Kaynak satır 640
+-- INSERT INTO dbo.Musteriler
+--                                   (Ad, Soyad)
+--                                   VALUES (@Ad, @Soyad)
+-- Kaynak satır 646
+-- UPDATE dbo.Musteriler
+--                                   SET Ad = @Ad,
+--                                       Soyad = @Soyad
+--                                   WHERE MusteriID = @ID
+-- Kaynak satır 729
+-- 
+--                     DELETE FROM dbo.Musteriler
+--                     WHERE MusteriID = @ID
+-- 
+--                     AND NOT EXISTS
+--                     (
+--                         SELECT 1 FROM dbo.Cihazlar
+--                         WHERE MusteriID = @ID
+--                     )
+-- 
+--                     AND NOT EXISTS
+--                     (
+--                         SELECT 1 FROM dbo.Musteri_Iletisim
+--                         WHERE MusteriID = @ID
+--                     )
+-- 
+--                     AND NOT EXISTS
+--                     (
+--                         SELECT 1 FROM dbo.Musteri_Adresleri
+--                         WHERE MusteriID = @ID
+--                     )
+
+-- ===== OdemeSayfasi.cs =====
+-- Kaynak satır 97
+-- SELECT OdemeID,OdemeTarihi,OdemeTuru,OdemeTutari FROM dbo.Odemeler WHERE ServisID=@ID ORDER BY OdemeID
+-- Kaynak satır 114
+-- SELECT v.ServisID,m.Ad+N' '+m.Soyad AS Musteri,c.Marka+N' '+c.Model AS Cihaz,c.SeriNo,s.Durum,
+--  v.GarantiKapsaminda,CASE WHEN v.GarantiKapsaminda=1 THEN N'Garanti kapsamında' WHEN v.GarantiKapsaminda=0 THEN N'Garanti dışında' ELSE N'Karar bekliyor' END AS Garanti,
+--  v.IscilikUcreti,v.ParcaToplam,v.ToplamOnarimBedeli,v.MusteriBorcu,v.Odenen,v.KalanBorc
+--  FROM dbo.vw_ServisBorcDurumu v JOIN dbo.Servis_Kayitlari s ON s.ServisID=v.ServisID JOIN dbo.Cihazlar c ON c.CihazID=s.CihazID JOIN dbo.Musteriler m ON m.MusteriID=c.MusteriID
+--  WHERE (CONVERT(nvarchar(20),v.ServisID) LIKE @Q OR m.Ad+N' '+m.Soyad LIKE @Q OR c.SeriNo LIKE @Q)
+--  AND (@F=0 OR (@F=1 AND v.KalanBorc>0) OR (@F=2 AND v.GarantiKapsaminda=0 AND v.KalanBorc=0) OR (@F=3 AND v.GarantiKapsaminda=1) OR (@F=4 AND v.GarantiKapsaminda IS NULL)) ORDER BY v.ServisID
+-- Kaynak satır 120
+-- SELECT COALESCE(SUM(MusteriBorcu),0),COALESCE(SUM(Odenen),0),COALESCE(SUM(KalanBorc),0) FROM dbo.vw_ServisBorcDurumu
+-- Kaynak satır 149
+-- DECLARE @Silinen TABLE(ID int); DELETE FROM dbo.Odemeler OUTPUT DELETED.OdemeID INTO @Silinen WHERE OdemeID=@OID AND ServisID=@SID; SELECT ID FROM @Silinen;
+-- Kaynak satır 178
+-- SELECT s.KabulTarihi,v.GarantiKapsaminda,v.KalanBorc,o.OdemeTutari,o.OdemeTarihi,o.OdemeTuru FROM dbo.Servis_Kayitlari s JOIN dbo.vw_ServisBorcDurumu v ON v.ServisID=s.ServisID LEFT JOIN dbo.Odemeler o ON o.ServisID=s.ServisID AND o.OdemeID=@OID WHERE s.ServisID=@SID
+-- Kaynak satır 204
+-- DECLARE @Kabul date,@Garanti bit,@Borc decimal(38,2),@Eski decimal(10,2)=0;
+-- SELECT @Kabul=KabulTarihi,@Garanti=GarantiKapsaminda FROM dbo.Servis_Kayitlari WITH(UPDLOCK,HOLDLOCK) WHERE ServisID=@SID;
+-- IF @Kabul IS NULL OR @Garanti IS NULL OR @Garanti<>0 THROW 51000,N'Garanti kararı ödeme almaya uygun değil.',1;
+-- IF @Tarih<@Kabul OR @Tarih>CONVERT(date,GETDATE()) THROW 51000,N'Ödeme tarihi geçersiz.',1;
+-- IF @OID<>0 BEGIN SELECT @Eski=OdemeTutari FROM dbo.Odemeler WITH(UPDLOCK,HOLDLOCK) WHERE OdemeID=@OID AND ServisID=@SID; IF @@ROWCOUNT=0 THROW 51000,N'Ödeme bulunamadı.',1; END;
+-- SELECT @Borc=KalanBorc FROM dbo.vw_ServisBorcDurumu WHERE ServisID=@SID;
+-- IF @Borc IS NULL OR @Tutar<=0 OR @Tutar>@Borc+@Eski THROW 51000,N'Ödeme kalan borcu aşamaz.',1;
+-- DECLARE @Sonuc TABLE(ID int);
+-- IF @OID=0 INSERT INTO dbo.Odemeler(ServisID,OdemeTarihi,OdemeTutari,OdemeTuru) OUTPUT INSERTED.OdemeID INTO @Sonuc VALUES(@SID,@Tarih,@Tutar,@Tur);
+-- ELSE UPDATE dbo.Odemeler SET OdemeTarihi=@Tarih,OdemeTutari=@Tutar,OdemeTuru=@Tur OUTPUT INSERTED.OdemeID INTO @Sonuc WHERE OdemeID=@OID AND ServisID=@SID;
+-- SELECT ID FROM @Sonuc;
+
+-- ===== OnarimSayfasi.cs =====
+-- Kaynak satır 44
+-- SELECT Durum FROM dbo.Servis_Kayitlari WITH (UPDLOCK,HOLDLOCK) WHERE ServisID=@ID AND (@Kapsam IS NULL OR TeknisyenID=@Kapsam)
+-- Kaynak satır 144
+-- SELECT ArizaAciklamasi AS [Arıza], OnarimAciklamasi AS [Onarım], FizikselDurum AS [Fiziksel Durum], TeslimAlinanAksesuarlar AS [Aksesuarlar], MusteriNotu AS [Müşteri Notu], CASE GarantiKapsaminda WHEN 1 THEN N'Garanti kapsamında' WHEN 0 THEN N'Garanti dışında' ELSE N'Karar bekliyor' END AS [Garanti Kararı], KabulTarihi AS [Kabul], TeslimTarihi AS [Teslim] FROM dbo.Servis_Kayitlari WHERE ServisID=@ID AND (@Kapsam IS NULL OR EXISTS (SELECT 1 FROM dbo.Servis_Kayitlari yetki WHERE yetki.ServisID=@ID AND yetki.TeknisyenID=@Kapsam))
+-- Kaynak satır 145
+-- SELECT p.ParcaID, y.ParcaAdi AS [Parça], p.Adet, p.BirimFiyat AS [Birim Fiyat], p.Tutar FROM dbo.Servis_Parcalari p JOIN dbo.Yedek_Parcalar y ON p.ParcaID=y.ParcaID WHERE p.ServisID=@ID AND (@Kapsam IS NULL OR EXISTS (SELECT 1 FROM dbo.Servis_Kayitlari yetki WHERE yetki.ServisID=@ID AND yetki.TeknisyenID=@Kapsam)) ORDER BY p.ParcaID
+-- Kaynak satır 146
+-- SELECT IscilikUcreti AS [İşçilik], ParcaToplam AS [Parça Bedeli], ToplamOnarimBedeli AS [Toplam], MusteriBorcu AS [Müşteri Borcu], Odenen AS [Ödenen], KalanBorc AS [Kalan Borç] FROM dbo.vw_ServisBorcDurumu WHERE ServisID=@ID AND (@Kapsam IS NULL OR EXISTS (SELECT 1 FROM dbo.Servis_Kayitlari yetki WHERE yetki.ServisID=@ID AND yetki.TeknisyenID=@Kapsam))
+-- Kaynak satır 147
+-- SELECT EskiDurum AS [Eski Durum], YeniDurum AS [Yeni Durum], DegisimTarihi AS [Tarih] FROM dbo.Servis_Durum_Gecmisi WHERE ServisID=@ID AND (@Kapsam IS NULL OR EXISTS (SELECT 1 FROM dbo.Servis_Kayitlari yetki WHERE yetki.ServisID=@ID AND yetki.TeknisyenID=@Kapsam)) ORDER BY GecmisID
+-- Kaynak satır 169
+-- SELECT s.ServisID, m.Ad+N' '+m.Soyad AS [Müşteri], c.Marka+N' '+c.Model AS [Cihaz], c.SeriNo AS [Seri No], s.ArizaAciklamasi AS [Arıza], t.Ad+N' '+t.Soyad AS [Teknisyen], s.Oncelik AS [Öncelik], s.Durum FROM dbo.Servis_Kayitlari s JOIN dbo.Cihazlar c ON s.CihazID=c.CihazID JOIN dbo.Musteriler m ON c.MusteriID=m.MusteriID JOIN dbo.Teknisyenler t ON s.TeknisyenID=t.TeknisyenID WHERE (@Kapsam IS NULL OR s.TeknisyenID=@Kapsam) AND (@Durum=N'Tümü' OR s.Durum=@Durum) AND (CONVERT(nvarchar(20),s.ServisID) LIKE @Ara OR m.Ad+N' '+m.Soyad LIKE @Ara OR c.SeriNo LIKE @Ara OR s.ArizaAciklamasi LIKE @Ara OR c.Marka+N' '+c.Model LIKE @Ara) ORDER BY s.ServisID
+-- Kaynak satır 196
+-- UPDATE dbo.Servis_Kayitlari SET Durum=N'Onarımda' WHERE ServisID=@ID
+-- Kaynak satır 202
+-- IF EXISTS(SELECT 1 FROM dbo.Servis_Kayitlari WHERE ServisID=@ID AND (GarantiKapsaminda IS NULL OR NULLIF(LTRIM(RTRIM(OnarimAciklamasi)),N'') IS NULL OR KabulTarihi>CAST(GETDATE() AS date))) THROW 50020,N'Garanti kararı, onarım açıklaması ve geçerli kabul tarihi gereklidir.',1; UPDATE dbo.Servis_Kayitlari SET Durum=N'Tamamlandı',TeslimTarihi=CAST(GETDATE() AS date) WHERE ServisID=@ID;
+-- Kaynak satır 206
+-- DELETE FROM dbo.Servis_Parcalari WHERE ServisID=@ID AND ParcaID=@P; IF @@ROWCOUNT=0 THROW 50021,N'Parça bulunamadı.',1;
+-- Kaynak satır 238
+-- SELECT TeknisyenID,GarantiKapsaminda,OnarimAciklamasi,IscilikUcreti FROM dbo.Servis_Kayitlari WHERE ServisID=@ID AND (@Kapsam IS NULL OR EXISTS (SELECT 1 FROM dbo.Servis_Kayitlari yetki WHERE yetki.ServisID=@ID AND yetki.TeknisyenID=@Kapsam))
+-- Kaynak satır 240
+-- SELECT TeknisyenID,Ad+N' '+Soyad+N' - '+UzmanlikAlani AS Ad FROM dbo.Teknisyenler WHERE (@Kapsam IS NULL OR TeknisyenID=@Kapsam) ORDER BY Ad,Soyad
+-- Kaynak satır 255
+-- UPDATE dbo.Servis_Kayitlari SET TeknisyenID=@T,GarantiKapsaminda=@G,OnarimAciklamasi=@A,IscilikUcreti=@U WHERE ServisID=@ID
+-- Kaynak satır 261
+-- SELECT ServisID FROM dbo.Servis_Kayitlari WHERE ServisID=@ID AND (@Kapsam IS NULL OR TeknisyenID=@Kapsam)
+-- Kaynak satır 263
+-- SELECT ParcaID,ParcaAdi+N' (Stok: '+CONVERT(nvarchar(20),StokMiktari)+N')' AS Ad,BirimFiyat FROM dbo.Yedek_Parcalar ORDER BY ParcaAdi
+-- Kaynak satır 266
+-- SELECT Adet,BirimFiyat FROM dbo.Servis_Parcalari WHERE ServisID=@ID AND ParcaID=@P AND (@Kapsam IS NULL OR EXISTS (SELECT 1 FROM dbo.Servis_Kayitlari yetki WHERE yetki.ServisID=@ID AND yetki.TeknisyenID=@Kapsam))
+-- Kaynak satır 286
+-- IF EXISTS(SELECT 1 FROM dbo.Servis_Parcalari WHERE ServisID=@ID AND ParcaID=@P) THROW 50022,N'Bu parça zaten kayıtlı. Düzenle butonunu kullanınız.',1; INSERT INTO dbo.Servis_Parcalari(ServisID,ParcaID,Adet,BirimFiyat) VALUES(@ID,@P,@Adet,@Fiyat);
+-- Kaynak satır 286
+-- UPDATE dbo.Servis_Parcalari SET Adet=@Adet,BirimFiyat=@Fiyat WHERE ServisID=@ID AND ParcaID=@P; IF @@ROWCOUNT=0 THROW 50021,N'Parça bulunamadı.',1;
+
+-- ===== RaporSayfasi.cs =====
+-- Kaynak satır 80
+-- SELECT Durum, COUNT(*) AS [Servis sayısı] FROM dbo.Servis_Kayitlari WHERE KabulTarihi BETWEEN @Bas AND @Bit GROUP BY Durum ORDER BY Durum
+-- Kaynak satır 81
+-- SELECT v.ServisID AS [Servis no], d.Musteri AS [Müşteri], v.IscilikUcreti AS [İşçilik], v.ParcaToplam AS [Parça bedeli], v.ToplamOnarimBedeli AS [Onarım bedeli], v.MusteriBorcu AS [Müşteri borcu], v.Odenen AS [Ödenen], v.KalanBorc AS [Kalan borç] FROM dbo.vw_ServisBorcDurumu v JOIN dbo.vw_ServisDetaylari d ON d.ServisID=v.ServisID WHERE d.KabulTarihi BETWEEN @Bas AND @Bit ORDER BY v.ServisID
+-- Kaynak satır 82
+-- SELECT CONVERT(char(7), OdemeTarihi, 120) AS [Ay], SUM(OdemeTutari) AS [Tahsilat], COUNT(*) AS [Ödeme sayısı] FROM dbo.Odemeler WHERE OdemeTarihi BETWEEN @Bas AND @Bit GROUP BY CONVERT(char(7), OdemeTarihi, 120) ORDER BY [Ay]
+-- Kaynak satır 83
+-- SELECT t.Ad+N' '+t.Soyad AS [Teknisyen], COUNT(s.ServisID) AS [Toplam], SUM(CASE WHEN s.Durum=N'Bekliyor' THEN 1 ELSE 0 END) AS [Bekleyen], SUM(CASE WHEN s.Durum=N'Onarımda' THEN 1 ELSE 0 END) AS [Onarımda], SUM(CASE WHEN s.Durum=N'Tamamlandı' THEN 1 ELSE 0 END) AS [Tamamlanan] FROM dbo.Teknisyenler t LEFT JOIN dbo.Servis_Kayitlari s ON s.TeknisyenID=t.TeknisyenID AND s.KabulTarihi BETWEEN @Bas AND @Bit GROUP BY t.TeknisyenID,t.Ad,t.Soyad ORDER BY [Toplam] DESC,t.TeknisyenID
+-- Kaynak satır 84
+-- SELECT p.ParcaAdi AS [Parça], p.StokMiktari AS [Stok], p.BirimFiyat AS [Birim fiyat], p.StokMiktari*p.BirimFiyat AS [Stok değeri], CASE WHEN p.StokMiktari=0 THEN N'Tükendi' WHEN k.ParcaID IS NOT NULL THEN N'Kritik' ELSE N'Normal' END AS [Durum] FROM dbo.Yedek_Parcalar p LEFT JOIN dbo.vw_KritikStok k ON k.ParcaID=p.ParcaID ORDER BY p.StokMiktari,p.ParcaID
+-- Kaynak satır 85
+-- SELECT p.ParcaAdi AS [Parça], SUM(CONVERT(bigint,sp.Adet)) AS [Kullanılan adet], SUM(sp.Tutar) AS [Toplam bedel] FROM dbo.Servis_Parcalari sp JOIN dbo.Yedek_Parcalar p ON p.ParcaID=sp.ParcaID JOIN dbo.Servis_Kayitlari s ON s.ServisID=sp.ServisID WHERE s.KabulTarihi BETWEEN @Bas AND @Bit GROUP BY p.ParcaID,p.ParcaAdi ORDER BY [Kullanılan adet] DESC,p.ParcaID
+-- Kaynak satır 86
+-- SELECT CASE WHEN GarantiKapsaminda=1 THEN N'Garanti kapsamında' WHEN GarantiKapsaminda=0 THEN N'Garanti dışında' ELSE N'Karar verilmedi' END AS [Garanti kararı], COUNT(*) AS [Servis sayısı] FROM dbo.Servis_Kayitlari WHERE KabulTarihi BETWEEN @Bas AND @Bit GROUP BY GarantiKapsaminda ORDER BY [Servis sayısı] DESC
+-- Kaynak satır 87
+-- SELECT c.Marka+N' / '+c.CihazTuru AS [Marka ve tür], COUNT(*) AS [Servis sayısı] FROM dbo.Servis_Kayitlari s JOIN dbo.Cihazlar c ON c.CihazID=s.CihazID WHERE s.KabulTarihi BETWEEN @Bas AND @Bit GROUP BY c.Marka,c.CihazTuru ORDER BY [Servis sayısı] DESC
+-- Kaynak satır 88
+-- SELECT c.CihazTuru AS [Cihaz türü], AVG(CAST(DATEDIFF(day,s.KabulTarihi,s.TeslimTarihi) AS decimal(18,2))) AS [Ortalama gün], COUNT(*) AS [Tamamlanan servis] FROM dbo.Servis_Kayitlari s JOIN dbo.Cihazlar c ON c.CihazID=s.CihazID WHERE s.Durum=N'Tamamlandı' AND s.TeslimTarihi IS NOT NULL AND s.KabulTarihi BETWEEN @Bas AND @Bit GROUP BY c.CihazTuru ORDER BY [Ortalama gün] DESC
+-- Kaynak satır 89
+-- SELECT m.Ad+N' '+m.Soyad AS [Müşteri], COUNT(s.ServisID) AS [Servis sayısı], SUM(v.MusteriBorcu) AS [Belirlenen borç], SUM(v.Odenen) AS [Ödenen], SUM(v.KalanBorc) AS [Kalan borç], SUM(CASE WHEN v.GarantiKapsaminda IS NULL THEN 1 ELSE 0 END) AS [Karar bekleyen] FROM dbo.Musteriler m JOIN dbo.Cihazlar c ON c.MusteriID=m.MusteriID JOIN dbo.Servis_Kayitlari s ON s.CihazID=c.CihazID JOIN dbo.vw_ServisBorcDurumu v ON v.ServisID=s.ServisID WHERE s.KabulTarihi BETWEEN @Bas AND @Bit GROUP BY m.MusteriID,m.Ad,m.Soyad ORDER BY [Servis sayısı] DESC,m.MusteriID
+-- Kaynak satır 108
+-- SELECT COUNT(*) AS Toplam, COALESCE(SUM(CASE WHEN s.Durum=N'Tamamlandı' THEN 1 ELSE 0 END),0) AS Tamamlanan, (SELECT COALESCE(SUM(OdemeTutari),0) FROM dbo.Odemeler WHERE OdemeTarihi BETWEEN @Bas AND @Bit) AS Gelir, COALESCE(SUM(v.KalanBorc),0) AS Kalan FROM dbo.Servis_Kayitlari s JOIN dbo.vw_ServisBorcDurumu v ON v.ServisID=s.ServisID WHERE s.KabulTarihi BETWEEN @Bas AND @Bit
+
+-- ===== ServisFisi.cs =====
+-- Kaynak satır 29
+-- SELECT s.*, m.Ad+N' '+m.Soyad AS Musteri, c.Marka+N' '+c.Model AS Cihaz, c.CihazTuru,c.SeriNo,t.Ad+N' '+t.Soyad AS Teknisyen,
+--  b.ParcaToplam,b.ToplamOnarimBedeli,b.MusteriBorcu,b.Odenen,b.KalanBorc
+--  FROM dbo.Servis_Kayitlari s JOIN dbo.Cihazlar c ON c.CihazID=s.CihazID
+--  JOIN dbo.Musteriler m ON m.MusteriID=c.MusteriID JOIN dbo.Teknisyenler t ON t.TeknisyenID=s.TeknisyenID
+--  LEFT JOIN dbo.vw_ServisBorcDurumu b ON b.ServisID=s.ServisID
+--  WHERE s.ServisID=@ID AND (@Kapsam IS NULL OR s.TeknisyenID=@Kapsam)
+-- Kaynak satır 76
+-- SELECT y.ParcaAdi,p.Adet,p.BirimFiyat,p.Tutar FROM dbo.Servis_Parcalari p JOIN dbo.Yedek_Parcalar y ON y.ParcaID=p.ParcaID WHERE p.ServisID=@ID ORDER BY p.ParcaID
+
+-- ===== ServisSayfasi.cs =====
+-- Kaynak satır 76
+-- SELECT s.ServisID, m.Ad + N' ' + m.Soyad AS [Müşteri],
+--                         c.Marka + N' ' + c.Model AS [Cihaz], c.SeriNo AS [Seri No],
+--                         s.ArizaAciklamasi AS [Arıza], t.Ad + N' ' + t.Soyad AS [Teknisyen],
+--                         s.KabulTarihi AS [Kabul Tarihi], s.Oncelik AS [Öncelik], s.Durum
+--                         FROM dbo.Servis_Kayitlari s JOIN dbo.Cihazlar c ON c.CihazID=s.CihazID
+--                         JOIN dbo.Musteriler m ON m.MusteriID=c.MusteriID
+--                         JOIN dbo.Teknisyenler t ON t.TeknisyenID=s.TeknisyenID
+--                         WHERE CONVERT(nvarchar(20),s.ServisID) LIKE @Ara OR m.Ad + N' ' + m.Soyad LIKE @Ara
+--                         OR c.SeriNo LIKE @Ara OR s.ArizaAciklamasi LIKE @Ara
+--                         OR c.Marka + N' ' + c.Model LIKE @Ara ORDER BY s.ServisID ASC
+-- Kaynak satır 152
+-- 
+--                 SET XACT_ABORT ON;
+--                 BEGIN TRY
+--                     BEGIN TRANSACTION;
+--                     IF NOT EXISTS (SELECT 1 FROM dbo.Servis_Kayitlari WITH (UPDLOCK, HOLDLOCK)
+--                                    WHERE ServisID = @ID AND Durum = N'Bekliyor'
+--                                      AND IscilikUcreti = 0 AND GarantiKapsaminda IS NULL
+--                                      AND NULLIF(LTRIM(RTRIM(OnarimAciklamasi)), N'') IS NULL)
+--                         THROW 50101, N'Yalnızca işlem görmemiş bekleyen servis silinebilir.', 1;
+--                     IF EXISTS (SELECT 1 FROM dbo.Servis_Parcalari WITH (UPDLOCK, HOLDLOCK) WHERE ServisID = @ID)
+--                         THROW 50102, N'Parça kullanımı bulunan servis silinemez.', 1;
+--                     IF EXISTS (SELECT 1 FROM dbo.Odemeler WITH (UPDLOCK, HOLDLOCK) WHERE ServisID = @ID)
+--                         THROW 50103, N'Ödeme kaydı bulunan servis silinemez.', 1;
+--                     IF EXISTS (SELECT 1 FROM dbo.Servis_Durum_Gecmisi WITH (UPDLOCK, HOLDLOCK)
+--                                WHERE ServisID = @ID AND (EskiDurum IS NOT NULL OR YeniDurum <> N'Bekliyor'))
+--                         THROW 50104, N'Durum değişikliği geçmişi bulunan servis silinemez.', 1;
+--                     DELETE FROM dbo.Servis_Durum_Gecmisi WHERE ServisID = @ID;
+--                     DELETE FROM dbo.Servis_Kayitlari WHERE ServisID = @ID AND Durum = N'Bekliyor';
+--                     IF @@ROWCOUNT <> 1 THROW 50105, N'Servis bulunamadı.', 1;
+--                     COMMIT TRANSACTION;
+--                 END TRY
+--                 BEGIN CATCH
+--                     IF XACT_STATE() <> 0 ROLLBACK TRANSACTION;
+--                     THROW;
+--                 END CATCH;
+-- Kaynak satır 183
+-- SELECT MusteriID, Ad + N' ' + Soyad AS AdSoyad FROM dbo.Musteriler ORDER BY Ad,Soyad
+-- Kaynak satır 184
+-- SELECT c.CihazID,c.MusteriID,c.Marka + N' ' + c.Model + N' (' + c.SeriNo + N')' AS Cihaz,
+--                 g.SatinAlmaTarihi,g.GarantiBitisTarihi FROM dbo.Cihazlar c LEFT JOIN dbo.Garantiler g ON c.CihazID=g.CihazID ORDER BY c.CihazID
+-- Kaynak satır 186
+-- SELECT TeknisyenID, Ad + N' ' + Soyad + N' - ' + UzmanlikAlani AS AdSoyad FROM dbo.Teknisyenler ORDER BY Ad,Soyad
+-- Kaynak satır 191
+-- SELECT s.*,c.MusteriID FROM dbo.Servis_Kayitlari s JOIN dbo.Cihazlar c ON c.CihazID=s.CihazID WHERE s.ServisID=@ID
+-- Kaynak satır 253
+-- DECLARE @Yeni TABLE (ServisID int);
+--                         INSERT INTO dbo.Servis_Kayitlari (CihazID,TeknisyenID,ArizaAciklamasi,KabulTarihi,Durum,IscilikUcreti,GarantiKapsaminda,FizikselDurum,TeslimAlinanAksesuarlar,TahminiTeslimTarihi,MusteriNotu,Oncelik)
+--                         OUTPUT INSERTED.ServisID INTO @Yeni SELECT @Cihaz,@Teknisyen,@Ariza,@Kabul,N'Bekliyor',0,NULL,@Fizik,@Aksesuar,@Tahmin,@Not,@Oncelik
+--                         WHERE EXISTS(SELECT 1 FROM dbo.Cihazlar WHERE CihazID=@Cihaz AND MusteriID=@Musteri); SELECT ServisID FROM @Yeni;
+-- Kaynak satır 257
+-- DECLARE @Degisen TABLE (ServisID int); UPDATE dbo.Servis_Kayitlari SET TeknisyenID=@Teknisyen,ArizaAciklamasi=@Ariza,FizikselDurum=@Fizik,TeslimAlinanAksesuarlar=@Aksesuar,TahminiTeslimTarihi=@Tahmin,MusteriNotu=@Not,Oncelik=@Oncelik OUTPUT INSERTED.ServisID INTO @Degisen WHERE ServisID=@ID AND Durum=N'Bekliyor'; SELECT ServisID FROM @Degisen;
+
+-- ===== StokSayfasi.cs =====
+-- Kaynak satır 90
+-- SELECT sp.ServisID AS [Servis No], m.Ad+N' '+m.Soyad AS [Müşteri], c.Marka+N' '+c.Model AS [Cihaz], sp.Adet, sp.BirimFiyat AS [Birim Fiyat], sp.Tutar, s.Durum FROM dbo.Servis_Parcalari sp JOIN dbo.Servis_Kayitlari s ON s.ServisID=sp.ServisID JOIN dbo.Cihazlar c ON c.CihazID=s.CihazID JOIN dbo.Musteriler m ON m.MusteriID=c.MusteriID WHERE sp.ParcaID=@ID ORDER BY sp.ServisID
+-- Kaynak satır 104
+-- SELECT ParcaID,ParcaAdi,BirimFiyat,StokMiktari,CASE WHEN StokMiktari=0 THEN N'Tükendi' WHEN StokMiktari<=5 THEN N'Kritik' ELSE N'Normal' END AS Durum FROM dbo.Yedek_Parcalar WHERE (ParcaAdi LIKE @A OR CONVERT(nvarchar(20),ParcaID) LIKE @A) AND (@F=0 OR (@F=1 AND StokMiktari<=5) OR (@F=2 AND StokMiktari=0)) ORDER BY ParcaID
+-- Kaynak satır 105
+-- SELECT COUNT(*) AS Cesit, COALESCE(SUM(CONVERT(bigint,StokMiktari)),0) AS Adet, (SELECT COUNT(*) FROM dbo.vw_KritikStok) AS Kritik, COALESCE(SUM(CONVERT(decimal(38,2),StokMiktari*BirimFiyat)),0) AS Deger FROM dbo.Yedek_Parcalar
+-- Kaynak satır 159
+-- DELETE FROM dbo.Yedek_Parcalar WHERE ParcaID=@ID AND StokMiktari=0 AND NOT EXISTS (SELECT 1 FROM dbo.Servis_Parcalari WHERE ParcaID=@ID); SELECT @@ROWCOUNT;
+-- Kaynak satır 198
+-- SELECT ParcaAdi,BirimFiyat,StokMiktari FROM dbo.Yedek_Parcalar WHERE ParcaID=@ID
+-- Kaynak satır 222
+-- UPDATE dbo.Yedek_Parcalar SET StokMiktari=StokMiktari+@Adet WHERE ParcaID=@ID AND CONVERT(bigint,StokMiktari)+@Adet<=2147483647; SELECT @@ROWCOUNT;
+-- Kaynak satır 222
+-- UPDATE dbo.Yedek_Parcalar SET StokMiktari=StokMiktari-@Adet WHERE ParcaID=@ID AND StokMiktari>=@Adet; SELECT @@ROWCOUNT;
+-- Kaynak satır 222
+-- DECLARE @Yeni TABLE (ID int); INSERT INTO dbo.Yedek_Parcalar(ParcaAdi,BirimFiyat,StokMiktari) OUTPUT INSERTED.ParcaID INTO @Yeni VALUES(@Ad,@Fiyat,@Adet); SELECT ID FROM @Yeni;
+-- Kaynak satır 222
+-- UPDATE dbo.Yedek_Parcalar SET ParcaAdi=@Ad,BirimFiyat=@Fiyat WHERE ParcaID=@ID; SELECT @@ROWCOUNT;
+
+-- ===== TeknisyenSayfasi.cs =====
+-- Kaynak satır 105
+-- SELECT ToplamServis,Bekleyen,Onarimda,Tamamlanan FROM dbo.vw_TeknisyenIsYuku WHERE TeknisyenID=@ID
+-- Kaynak satır 106
+-- SELECT s.ServisID AS [Servis No], m.Ad+N' '+m.Soyad AS [Müşteri], c.Marka+N' '+c.Model AS [Cihaz], s.ArizaAciklamasi AS [Arıza], s.KabulTarihi AS [Kabul Tarihi], s.Durum
+--                         FROM dbo.Servis_Kayitlari s JOIN dbo.Cihazlar c ON c.CihazID=s.CihazID JOIN dbo.Musteriler m ON m.MusteriID=c.MusteriID
+--                         WHERE s.TeknisyenID=@ID AND (@Durum=N'Tümü' OR s.Durum=@Durum) ORDER BY s.ServisID ASC
+-- Kaynak satır 122
+-- SELECT TeknisyenID,Ad,Soyad,Telefon,UzmanlikAlani FROM dbo.Teknisyenler WHERE Ad+N' '+Soyad LIKE @A OR Telefon LIKE @A OR UzmanlikAlani LIKE @A ORDER BY TeknisyenID ASC
+-- Kaynak satır 165
+-- DELETE FROM dbo.Teknisyenler WHERE TeknisyenID=@ID AND NOT EXISTS (SELECT 1 FROM dbo.Servis_Kayitlari WHERE TeknisyenID=@ID)
+-- Kaynak satır 194
+-- SELECT Ad,Soyad,Telefon,UzmanlikAlani FROM dbo.Teknisyenler WHERE TeknisyenID=@ID
+-- Kaynak satır 214
+-- INSERT INTO dbo.Teknisyenler (Ad,Soyad,Telefon,UzmanlikAlani) OUTPUT INSERTED.TeknisyenID VALUES (@Ad,@Soyad,@Tel,@Uzman)
+-- Kaynak satır 214
+-- UPDATE dbo.Teknisyenler SET Ad=@Ad,Soyad=@Soyad,Telefon=@Tel,UzmanlikAlani=@Uzman WHERE TeknisyenID=@ID

@@ -1,0 +1,603 @@
+﻿-- İMT Teknik Servis | Güncel 14.12.2026 betiğinden ayrıldı.
+-- Tarihsel revizyonlar, güncel şemada zaten uygulanmıştır. Çalıştırmayın.
+-- Orijinal karma sorgular kişisel çalışma arşivinde saklanır; teslim paketine dahil değildir.
+-- SQLQuery3.sql
+-- USE TeknikServisDB_Revize1;
+-- GO
+-- 
+-- ALTER TABLE Musteriler
+-- WITH CHECK ADD CONSTRAINT CK_Musteri_Ad
+-- CHECK (
+--     LEN(TRIM(Ad)) > 0
+--     AND Ad COLLATE Turkish_100_BIN2
+--     NOT LIKE N'%[^A-Za-zÇĞİÖŞÜçğıöşü ''-]%'
+--     AND Ad COLLATE Turkish_100_BIN2
+--     LIKE N'%[A-Za-zÇĞİÖŞÜçğıöşü]%'
+-- );
+-- 
+-- ALTER TABLE Musteriler
+-- WITH CHECK ADD CONSTRAINT CK_Musteri_Soyad
+-- CHECK (
+--     LEN(TRIM(Soyad)) > 0
+--     AND Soyad COLLATE Turkish_100_BIN2
+--     NOT LIKE N'%[^A-Za-zÇĞİÖŞÜçğıöşü ''-]%'
+--     AND Soyad COLLATE Turkish_100_BIN2
+--     LIKE N'%[A-Za-zÇĞİÖŞÜçğıöşü]%'
+-- );
+-- 
+-- ALTER TABLE Cihazlar
+-- WITH CHECK ADD CONSTRAINT CK_Cihaz_Tur
+-- CHECK (
+--     CihazTuru COLLATE Turkish_100_BIN2
+--     LIKE N'%[A-Za-zÇĞİÖŞÜçğıöşü]%'
+-- );
+-- 
+-- ALTER TABLE Cihazlar
+-- WITH CHECK ADD CONSTRAINT CK_Cihaz_Marka
+-- CHECK (
+--     Marka COLLATE Turkish_100_BIN2
+--     LIKE N'%[A-Za-zÇĞİÖŞÜçğıöşü]%'
+-- );
+-- 
+-- ALTER TABLE Cihazlar
+-- WITH CHECK ADD CONSTRAINT CK_Cihaz_Model
+-- CHECK (
+--     Model COLLATE Turkish_100_BIN2
+--     LIKE N'%[A-Za-z0-9ÇĞİÖŞÜçğıöşü]%'
+-- );
+-- 
+-- ALTER TABLE Cihazlar
+-- WITH CHECK ADD CONSTRAINT CK_Cihaz_SeriNo
+-- CHECK (
+--     SeriNo COLLATE Turkish_100_BIN2
+--     LIKE N'%[A-Za-z0-9ÇĞİÖŞÜçğıöşü]%'
+-- );
+-- 
+-- 
+-- ALTER TABLE Musteri_Adresleri
+-- WITH CHECK ADD CONSTRAINT CK_Adres_Il
+-- CHECK (LEN(TRIM(Il)) > 0);
+-- 
+-- ALTER TABLE Musteri_Adresleri
+-- WITH CHECK ADD CONSTRAINT CK_Adres_Ilce
+-- CHECK (LEN(TRIM(Ilce)) > 0);
+-- 
+-- ALTER TABLE Musteri_Adresleri
+-- WITH CHECK ADD CONSTRAINT CK_Adres_PostaKodu
+-- CHECK (
+--     PostaKodu IS NULL
+--     OR (
+--         DATALENGTH(PostaKodu) = 10
+--         AND PostaKodu COLLATE Turkish_100_BIN2
+--         NOT LIKE N'%[^0-9]%'
+--     )
+-- );
+-- 
+-- 
+-- ALTER TABLE Teknisyenler
+-- WITH CHECK ADD CONSTRAINT CK_Teknisyen_Ad
+-- CHECK (
+--     LEN(TRIM(Ad)) > 0
+--     AND Ad COLLATE Turkish_100_BIN2
+--     NOT LIKE N'%[^A-Za-zÇĞİÖŞÜçğıöşü ''-]%'
+--     AND Ad COLLATE Turkish_100_BIN2
+--     LIKE N'%[A-Za-zÇĞİÖŞÜçğıöşü]%'
+-- );
+-- 
+-- ALTER TABLE Teknisyenler
+-- WITH CHECK ADD CONSTRAINT CK_Teknisyen_Soyad
+-- CHECK (
+--     LEN(TRIM(Soyad)) > 0
+--     AND Soyad COLLATE Turkish_100_BIN2
+--     NOT LIKE N'%[^A-Za-zÇĞİÖŞÜçğıöşü ''-]%'
+--     AND Soyad COLLATE Turkish_100_BIN2
+--     LIKE N'%[A-Za-zÇĞİÖŞÜçğıöşü]%'
+-- );
+-- 
+-- 
+-- ALTER TABLE Yedek_Parcalar
+-- WITH CHECK ADD CONSTRAINT CK_Parca_Adi
+-- CHECK (LEN(TRIM(ParcaAdi)) > 0);
+-- 
+-- SELECT
+--     OBJECT_NAME(parent_object_id) AS TabloAdi,
+--     name AS KisitAdi,
+--     definition AS Kural,
+--     CASE
+--         WHEN is_disabled = 0 THEN N'Aktif'
+--         ELSE N'Pasif'
+--     END AS Durum,
+--     is_not_trusted AS GuvenilmeyenKisit
+-- FROM sys.check_constraints
+-- ORDER BY TabloAdi, KisitAdi;
+-- 
+-- 
+-- INSERT INTO Musteriler (Ad, Soyad)
+-- VALUES (N'Deniz123', N'Kaya');
+-- 
+-- SELECT DB_NAME() AS AktifVeritabani;
+-- 
+-- SELECT name, definition, is_disabled, is_not_trusted
+-- FROM sys.check_constraints
+-- WHERE parent_object_id = OBJECT_ID(N'dbo.Musteriler');
+-- 
+-- SELECT *
+-- FROM dbo.Musteriler
+-- WHERE Ad LIKE N'%[0-9]%'
+--    OR Soyad LIKE N'%[0-9]%';
+-- 
+--    SELECT
+--     CASE
+--         WHEN N'Deniz123' COLLATE Turkish_100_BIN2
+--              LIKE N'%[^A-Za-zÇĞİÖŞÜçğıöşü ''-]%'
+--         THEN N'Geçersiz isim'
+--         ELSE N'Geçerli isim'
+--     END AS TestSonucu;
+-- 
+-- SELECT Isim,
+--     CASE
+--         WHEN LEN(TRIM(Isim)) > 0
+--         AND Isim COLLATE Turkish_100_BIN2
+--             NOT LIKE N'%[0-9]%'
+--         AND Isim COLLATE Turkish_100_BIN2
+--             NOT LIKE N'%[^A-Za-zÇĞİÖŞÜçğıöşü ''\-]%'
+--             ESCAPE N'\'
+--         AND Isim COLLATE Turkish_100_BIN2
+--             LIKE N'%[A-Za-zÇĞİÖŞÜçğıöşü]%'
+--         THEN N'Geçerli'
+--         ELSE N'Geçersiz'
+--     END AS TestSonucu
+-- FROM (VALUES
+--     (N'Deniz123'),
+--     (N'Deniz'),
+--     (N'Mehmet Ali'),
+--     (N'Çağrı'),
+--     (N'12345'),
+--     (N'Deniz@'),
+--     (N''),
+--     (N'Ayşe-Nur'),
+--     (N'Öztürk')
+-- ) AS Test(Isim);
+-- 
+-- USE TeknikServisDB_Revize1;
+-- GO
+-- 
+-- ALTER TABLE dbo.Musteriler
+-- DROP CONSTRAINT CK_Musteri_Ad, CK_Musteri_Soyad;
+-- 
+-- ALTER TABLE dbo.Musteriler
+-- WITH CHECK ADD CONSTRAINT CK_Musteri_Ad
+-- CHECK (
+--     LEN(TRIM(Ad)) > 0
+--     AND Ad COLLATE Turkish_100_BIN2
+--         NOT LIKE N'%[0-9]%'
+--     AND Ad COLLATE Turkish_100_BIN2
+--         NOT LIKE N'%[^A-Za-zÇĞİÖŞÜçğıöşü ''\-]%'
+--         ESCAPE N'\'
+--     AND Ad COLLATE Turkish_100_BIN2
+--         LIKE N'%[A-Za-zÇĞİÖŞÜçğıöşü]%'
+-- );
+-- 
+-- ALTER TABLE dbo.Musteriler
+-- WITH CHECK ADD CONSTRAINT CK_Musteri_Soyad
+-- CHECK (
+--     LEN(TRIM(Soyad)) > 0
+--     AND Soyad COLLATE Turkish_100_BIN2
+--         NOT LIKE N'%[0-9]%'
+--     AND Soyad COLLATE Turkish_100_BIN2
+--         NOT LIKE N'%[^A-Za-zÇĞİÖŞÜçğıöşü ''\-]%'
+--         ESCAPE N'\'
+--     AND Soyad COLLATE Turkish_100_BIN2
+--         LIKE N'%[A-Za-zÇĞİÖŞÜçğıöşü]%'
+-- );
+-- 
+-- ALTER TABLE dbo.Teknisyenler
+-- DROP CONSTRAINT CK_Teknisyen_Ad, CK_Teknisyen_Soyad;
+-- 
+-- ALTER TABLE dbo.Teknisyenler
+-- WITH CHECK ADD CONSTRAINT CK_Teknisyen_Ad
+-- CHECK (
+--     LEN(TRIM(Ad)) > 0
+--     AND Ad COLLATE Turkish_100_BIN2
+--         NOT LIKE N'%[0-9]%'
+--     AND Ad COLLATE Turkish_100_BIN2
+--         NOT LIKE N'%[^A-Za-zÇĞİÖŞÜçğıöşü ''\-]%'
+--         ESCAPE N'\'
+--     AND Ad COLLATE Turkish_100_BIN2
+--         LIKE N'%[A-Za-zÇĞİÖŞÜçğıöşü]%'
+-- );
+-- 
+-- ALTER TABLE dbo.Teknisyenler
+-- DROP CONSTRAINT CK_Teknisyen_Ad, CK_Teknisyen_Soyad;
+-- 
+-- ALTER TABLE dbo.Teknisyenler
+-- WITH CHECK ADD CONSTRAINT CK_Teknisyen_Ad
+-- CHECK (
+--     LEN(TRIM(Ad)) > 0
+--     AND Ad COLLATE Turkish_100_BIN2
+--         NOT LIKE N'%[0-9]%'
+--     AND Ad COLLATE Turkish_100_BIN2
+--         NOT LIKE N'%[^A-Za-zÇĞİÖŞÜçğıöşü ''\-]%'
+--         ESCAPE N'\'
+--     AND Ad COLLATE Turkish_100_BIN2
+--         LIKE N'%[A-Za-zÇĞİÖŞÜçğıöşü]%'
+-- );
+-- 
+-- ALTER TABLE dbo.Teknisyenler
+-- WITH CHECK ADD CONSTRAINT CK_Teknisyen_Soyad
+-- CHECK (
+--     LEN(TRIM(Soyad)) > 0
+--     AND Soyad COLLATE Turkish_100_BIN2
+--         NOT LIKE N'%[0-9]%'
+--     AND Soyad COLLATE Turkish_100_BIN2
+--         NOT LIKE N'%[^A-Za-zÇĞİÖŞÜçğıöşü ''\-]%'
+--         ESCAPE N'\'
+--     AND Soyad COLLATE Turkish_100_BIN2
+--         LIKE N'%[A-Za-zÇĞİÖŞÜçğıöşü]%'
+-- );
+
+-- SQLQuery4.sql
+-- USE TeknikServisDB_Revize1;
+-- GO
+-- 
+-- BEGIN TRY
+--     BEGIN TRANSACTION;
+-- 
+--     ALTER TABLE dbo.Teknisyenler
+--     DROP CONSTRAINT IF EXISTS CK_Teknisyen_Ad;
+-- 
+--     ALTER TABLE dbo.Teknisyenler
+--     DROP CONSTRAINT IF EXISTS CK_Teknisyen_Soyad;
+-- 
+--     ALTER TABLE dbo.Teknisyenler
+--     WITH CHECK ADD CONSTRAINT CK_Teknisyen_Ad
+--     CHECK (
+--         LEN(TRIM(Ad)) > 0
+--         AND Ad COLLATE Turkish_100_BIN2
+--             NOT LIKE N'%[0-9]%'
+--         AND Ad COLLATE Turkish_100_BIN2
+--             NOT LIKE N'%[^A-Za-zÇĞİÖŞÜçğıöşü ''\-]%'
+--             ESCAPE N'\'
+--         AND Ad COLLATE Turkish_100_BIN2
+--             LIKE N'%[A-Za-zÇĞİÖŞÜçğıöşü]%'
+--     );
+-- 
+--     ALTER TABLE dbo.Teknisyenler
+--     WITH CHECK ADD CONSTRAINT CK_Teknisyen_Soyad
+--     CHECK (
+--         LEN(TRIM(Soyad)) > 0
+--         AND Soyad COLLATE Turkish_100_BIN2
+--             NOT LIKE N'%[0-9]%'
+--         AND Soyad COLLATE Turkish_100_BIN2
+--             NOT LIKE N'%[^A-Za-zÇĞİÖŞÜçğıöşü ''\-]%'
+--             ESCAPE N'\'
+--         AND Soyad COLLATE Turkish_100_BIN2
+--             LIKE N'%[A-Za-zÇĞİÖŞÜçğıöşü]%'
+--     );
+-- 
+--     COMMIT TRANSACTION;
+-- 
+--     PRINT N'Kısıtlar başarıyla güncellendi.';
+-- 
+-- END TRY
+-- BEGIN CATCH
+-- 
+--     IF @@TRANCOUNT > 0
+--         ROLLBACK TRANSACTION;
+-- 
+--     SELECT ERROR_MESSAGE() AS HataMesaji;
+-- 
+-- END CATCH;
+-- 
+-- SELECT
+--     OBJECT_NAME(parent_object_id) AS TabloAdi,
+--     name AS KisitAdi,
+--     definition AS Kural,
+--     is_disabled,
+--     is_not_trusted
+-- FROM sys.check_constraints
+-- WHERE name IN (
+--     'CK_Musteri_Ad',
+--     'CK_Musteri_Soyad',
+--     'CK_Teknisyen_Ad',
+--     'CK_Teknisyen_Soyad'
+-- );
+-- 
+-- USE TeknikServisDB_Revize1;
+-- GO
+-- 
+-- ALTER TABLE dbo.Servis_Kayitlari
+-- ADD FizikselDurum NVARCHAR(500) NULL,
+--     TeslimAlinanAksesuarlar NVARCHAR(500) NULL,
+--     TahminiTeslimTarihi DATE NULL,
+--     MusteriNotu NVARCHAR(500) NULL,
+--     Oncelik NVARCHAR(15) NOT NULL
+--         CONSTRAINT DF_Servis_Oncelik DEFAULT N'Normal';
+-- 
+-- ALTER TABLE dbo.Servis_Kayitlari
+-- ADD CONSTRAINT CK_Servis_Oncelik
+-- CHECK (Oncelik IN (N'Düşük', N'Normal', N'Yüksek', N'Acil'));
+-- 
+-- ALTER TABLE dbo.Servis_Kayitlari
+-- ADD CONSTRAINT CK_Servis_TahminiTeslim
+-- CHECK (
+--     TahminiTeslimTarihi IS NULL
+--     OR TahminiTeslimTarihi >= KabulTarihi
+-- );
+
+-- SQLQuery5.sql
+-- USE TeknikServisDB_Revize1;
+-- GO
+-- 
+-- ALTER TABLE dbo.Servis_Kayitlari
+-- ADD FizikselDurum NVARCHAR(500) NULL,
+--     TeslimAlinanAksesuarlar NVARCHAR(500) NULL,
+--     TahminiTeslimTarihi DATE NULL,
+--     MusteriNotu NVARCHAR(500) NULL,
+--     Oncelik NVARCHAR(15) NOT NULL
+--         CONSTRAINT DF_Servis_Oncelik DEFAULT N'Normal';
+-- GO
+-- 
+-- 
+-- ALTER TABLE dbo.Servis_Kayitlari
+-- ADD CONSTRAINT CK_Servis_Oncelik
+-- CHECK (
+--     Oncelik IN (N'Düşük', N'Normal', N'Yüksek', N'Acil')
+-- );
+-- GO
+-- 
+-- ALTER TABLE dbo.Servis_Kayitlari
+-- ADD CONSTRAINT CK_Servis_TahminiTeslim
+-- CHECK (
+--     TahminiTeslimTarihi IS NULL
+--     OR TahminiTeslimTarihi >= KabulTarihi
+-- );
+-- GO
+-- 
+-- IF NOT EXISTS (
+--     SELECT 1 FROM sys.check_constraints
+--     WHERE name = N'CK_Servis_Oncelik'
+--     AND parent_object_id = OBJECT_ID(N'dbo.Servis_Kayitlari')
+-- )
+-- BEGIN
+--     ALTER TABLE dbo.Servis_Kayitlari
+--     WITH CHECK ADD CONSTRAINT CK_Servis_Oncelik
+--     CHECK (
+--         Oncelik IN (N'Düşük', N'Normal', N'Yüksek', N'Acil')
+--     );
+-- END;
+-- GO
+-- 
+-- IF NOT EXISTS (
+--     SELECT 1 FROM sys.check_constraints
+--     WHERE name = N'CK_Servis_TahminiTeslim'
+--     AND parent_object_id = OBJECT_ID(N'dbo.Servis_Kayitlari')
+-- )
+-- BEGIN
+--     ALTER TABLE dbo.Servis_Kayitlari
+--     WITH CHECK ADD CONSTRAINT CK_Servis_TahminiTeslim
+--     CHECK (
+--         TahminiTeslimTarihi IS NULL
+--         OR TahminiTeslimTarihi >= KabulTarihi
+--     );
+-- END;
+-- GO
+-- 
+-- SELECT * FROM dbo.Servis_Kayitlari;
+-- 
+-- 
+-- USE TeknikServisDB_Revize1;
+-- GO
+-- 
+-- SELECT * FROM dbo.Musteriler
+-- ORDER BY MusteriID ASC;
+-- 
+-- SELECT
+--     Musteri,
+--     Marka,
+--     Model,
+--     SeriNo,
+--     GarantiDurumu,
+--     KalanGun
+-- FROM dbo.vw_GarantiSorgulama
+-- ORDER BY Musteri, CihazID;
+-- 
+-- SELECT *
+-- FROM dbo.Servis_Durum_Gecmisi
+-- WHERE ServisID = (
+--     SELECT MAX(ServisID)
+--     FROM dbo.Servis_Kayitlari
+-- );
+-- 
+-- SELECT ServisID, TeknisyenID,
+--        OnarimAciklamasi, IscilikUcreti,
+--        GarantiKapsaminda, Durum
+-- FROM dbo.Servis_Kayitlari
+-- WHERE ServisID = 112;
+-- 
+-- SELECT *
+-- FROM dbo.Servis_Parcalari
+-- WHERE ServisID = 112;
+-- 
+-- SELECT *
+-- FROM dbo.Yedek_Parcalar
+-- WHERE ParcaID = 4;
+-- 
+-- SELECT *
+-- FROM dbo.vw_ServisBorcDurumu
+-- WHERE ServisID = 112;
+-- USE TeknikServisDB_Revize1;
+-- GO
+-- SELECT
+--     s.ServisID,
+--     t.Ad,
+--     t.Soyad,
+--     s.ArizaAciklamasi,
+--     s.Durum
+-- FROM dbo.Servis_Kayitlari s
+-- INNER JOIN dbo.Teknisyenler t
+--     ON s.TeknisyenID = t.TeknisyenID
+-- WHERE t.Ad = N'Kerem'
+--     AND t.Soyad = N'Tellioğulları';
+-- USE TeknikServisDB_Revize1;
+-- GO
+-- 
+-- USE TeknikServisDB_Revize1;
+-- GO
+-- USE TeknikServisDB_Revize1;
+-- GO
+-- SELECT Durum, COUNT(*) AS ServisSayisi
+-- FROM dbo.Servis_Kayitlari
+-- WHERE KabulTarihi BETWEEN '20261101' AND '20261130'
+-- GROUP BY Durum;
+
+-- SQLQuery6.sql
+-- 
+-- 
+-- CREATE TABLE dbo.Roller (
+--     RolID INT IDENTITY(1,1) PRIMARY KEY,
+--     RolAdi NVARCHAR(30) NOT NULL UNIQUE,
+-- 
+--     CONSTRAINT CK_Roller_RolAdi
+--         CHECK (RolAdi IN (
+--             N'Yönetici',
+--             N'Personel',
+--             N'Teknisyen'
+--         ))
+-- );
+-- 
+-- INSERT INTO dbo.Roller (RolAdi)
+-- VALUES
+--     (N'Yönetici'),
+--     (N'Personel'),
+--     (N'Teknisyen');
+-- 
+--     SELECT * FROM dbo.Roller;
+-- 
+-- 
+-- CREATE TABLE dbo.Kullanicilar (
+--     KullaniciID INT IDENTITY(1,1) PRIMARY KEY,
+--     RolID INT NOT NULL,
+--     TeknisyenID INT NULL,
+--     Ad NVARCHAR(50) NOT NULL,
+--     Soyad NVARCHAR(50) NOT NULL,
+--     KullaniciAdi NVARCHAR(50) NOT NULL,
+--     SifreHash VARBINARY(32) NOT NULL,
+--     SifreSalt VARBINARY(32) NOT NULL,
+--     SifreIterasyon INT NOT NULL DEFAULT 600000,
+--     AktifMi BIT NOT NULL DEFAULT 1,
+--     OlusturmaTarihi DATETIME2(0) NOT NULL
+--         DEFAULT SYSDATETIME(),
+--     SonGirisTarihi DATETIME2(0) NULL,
+-- 
+--     CONSTRAINT UQ_Kullanici_KullaniciAdi
+--         UNIQUE (KullaniciAdi),
+-- 
+--     CONSTRAINT FK_Kullanici_Rol
+--         FOREIGN KEY (RolID)
+--         REFERENCES dbo.Roller(RolID),
+-- 
+--     CONSTRAINT FK_Kullanici_Teknisyen
+--         FOREIGN KEY (TeknisyenID)
+--         REFERENCES dbo.Teknisyenler(TeknisyenID),
+-- 
+--     CONSTRAINT CK_Kullanici_Ad
+--         CHECK (LEN(TRIM(Ad)) > 0),
+-- 
+--     CONSTRAINT CK_Kullanici_Soyad
+--         CHECK (LEN(TRIM(Soyad)) > 0),
+-- 
+--     CONSTRAINT CK_Kullanici_KullaniciAdi
+--         CHECK (
+--             LEN(KullaniciAdi) >= 4
+--             AND KullaniciAdi NOT LIKE N'% %'
+--         ),
+-- 
+--     CONSTRAINT CK_Kullanici_RolTeknisyen
+--         CHECK (
+--             (RolID = 3 AND TeknisyenID IS NOT NULL)
+--             OR
+--             (RolID IN (1,2) AND TeknisyenID IS NULL)
+--         ),
+-- 
+--     CONSTRAINT CK_Kullanici_SifreIterasyon
+--         CHECK (SifreIterasyon >= 600000),
+-- 
+--     CONSTRAINT CK_Kullanici_SifreUzunluk
+--         CHECK (
+--             DATALENGTH(SifreHash) = 32
+--             AND DATALENGTH(SifreSalt) = 32
+--         )
+-- );
+-- 
+-- CREATE UNIQUE INDEX UX_Kullanici_Teknisyen
+-- ON dbo.Kullanicilar(TeknisyenID)
+-- WHERE TeknisyenID IS NOT NULL;
+-- 
+-- CREATE TABLE dbo.Giris_Gecmisi (
+--     GirisID INT IDENTITY(1,1) PRIMARY KEY,
+--     KullaniciID INT NULL,
+--     DenenenKullaniciAdi NVARCHAR(50) NOT NULL,
+--     GirisTarihi DATETIME2(0) NOT NULL
+--         DEFAULT SYSDATETIME(),
+--     BasariliMi BIT NOT NULL,
+--     Aciklama NVARCHAR(150) NULL,
+-- 
+--     CONSTRAINT FK_GirisGecmisi_Kullanici
+--         FOREIGN KEY (KullaniciID)
+--         REFERENCES dbo.Kullanicilar(KullaniciID),
+-- 
+--     CONSTRAINT CK_GirisGecmisi_Basarili
+--         CHECK (
+--             BasariliMi = 0
+--             OR KullaniciID IS NOT NULL
+--         )
+-- );
+-- 
+-- GO
+-- 
+-- CREATE VIEW dbo.vw_KullaniciDetaylari
+-- AS
+-- SELECT
+--     k.KullaniciID,
+--     k.Ad,
+--     k.Soyad,
+--     k.KullaniciAdi,
+--     r.RolAdi,
+--     k.TeknisyenID,
+--     k.AktifMi,
+-- 
+--     CASE
+--         WHEN k.AktifMi = 1 THEN N'Aktif'
+--         ELSE N'Pasif'
+--     END AS HesapDurumu,
+-- 
+--     k.OlusturmaTarihi,
+--     k.SonGirisTarihi
+-- 
+-- FROM dbo.Kullanicilar k
+-- INNER JOIN dbo.Roller r
+--     ON k.RolID = r.RolID;
+-- GO
+-- 
+-- SELECT * FROM dbo.Roller;
+-- 
+-- SELECT * FROM dbo.Kullanicilar;
+-- 
+-- SELECT * FROM dbo.Giris_Gecmisi;
+-- 
+-- SELECT * FROM dbo.vw_KullaniciDetaylari;
+-- 
+-- SELECT *
+-- FROM dbo.vw_KullaniciDetaylari;
+-- 
+-- SELECT
+--     KullaniciAdi,
+--     DATALENGTH(SifreHash) AS HashBoyutu,
+--     DATALENGTH(SifreSalt) AS SaltBoyutu,
+--     SifreIterasyon
+-- FROM dbo.Kullanicilar;
+-- 
+-- SELECT *
+-- FROM dbo.Giris_Gecmisi
+-- ORDER BY GirisID DESC;

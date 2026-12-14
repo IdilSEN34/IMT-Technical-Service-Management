@@ -1,0 +1,16 @@
+﻿-- İMT Teknik Servis | Güncel 14.12.2026 betiğinden ayrıldı.
+USE [TeknikServisDB_Revize1];
+GO
+SET ANSI_NULLS ON; SET QUOTED_IDENTIFIER ON; SET ANSI_PADDING ON; SET ANSI_WARNINGS ON; SET ARITHABORT ON; SET CONCAT_NULL_YIELDS_NULL ON; SET NUMERIC_ROUNDABORT OFF;
+GO
+-- Başarılı UPDATE örneği, kalıcı değişiklik yok.
+BEGIN TRANSACTION;
+UPDATE dbo.Yedek_Parcalar SET BirimFiyat=BirimFiyat+10 WHERE ParcaID=4;
+SELECT * FROM dbo.Yedek_Parcalar WHERE ParcaID=4;
+ROLLBACK TRANSACTION;
+GO
+BEGIN TRANSACTION;
+UPDATE dbo.Servis_Kayitlari SET Oncelik=N'Acil' WHERE ServisID=112;
+SELECT ServisID,Oncelik FROM dbo.Servis_Kayitlari WHERE ServisID=112;
+ROLLBACK TRANSACTION;
+GO
