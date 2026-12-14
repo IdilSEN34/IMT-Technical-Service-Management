@@ -1,1 +1,0 @@
-Server=localhost;Database=TeknikServisDB_Revize1;Integrated Security=True;TrustServerCertificate=True;Encrypt=True;
